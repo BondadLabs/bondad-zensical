@@ -6,3 +6,4 @@ dist/
 .venv
 site/
 .cache/
+node_modules/

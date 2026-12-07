@@ -1,0 +1,9 @@
+{
+  "name": "bondad-visual-check",
+  "private": true,
+  "type": "module",
+  "description": "Screenshots and accessibility checks for the bondad demo site",
+  "dependencies": {
+    "playwright-core": "^1.58.0"
+  }
+}
