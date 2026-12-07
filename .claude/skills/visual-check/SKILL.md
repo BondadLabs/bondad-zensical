@@ -64,7 +64,7 @@ background and give them the URLs.
 | Contrast | text under 4.5:1, or 3:1 for large text, against the composited background |
 | Hooks | a `data-md-component` the Zensical JS needs is missing |
 | Errors | console errors or uncaught exceptions |
-| Targets (warning) | links, buttons and controls under 44×44px; inline links in running text are exempt |
+| Targets (warning) | links, buttons and controls under 44×44px; inline links in running text are exempt. Nav-list links (`.md-nav__link`) are 32px by decision (AGENTS.md, Standards), so their warnings are expected |
 
 It prints one line per page × width × scheme, writes `report.json` with
 the details (element, text, ratio, colour), and exits 1 on any failure.

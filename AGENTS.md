@@ -69,8 +69,14 @@ scheme is one token block named `bondad-<name>-light|dark` (see README,
 - **Contrast:** text at least 4.5:1, large text and UI at least 3:1,
   measured on the composited background, in every scheme. Light-mode tints
   stay at 8% or below for this reason (see the README's Contrast section).
-- **Touch targets** at least 44×44px; **keyboard focus** always visible;
-  animation stops under `prefers-reduced-motion`.
+- **Touch targets** at least 44×44px for buttons, icon buttons, tabs and
+  standalone links. The exception is dense navigation lists: the section
+  nav, "On this page" and Zensical's drawer keep 32px rows at every width
+  and on touch screens. 44px made them too loose (decided after comparing
+  both on a phone and a tablet), so the visual check's small-target
+  warnings for `.md-nav__link` are expected.
+- **Keyboard focus** always visible; animation stops under
+  `prefers-reduced-motion`.
 - **Fonts:** JetBrains Mono for text and code.
 - **Scope** colour rules to the Bondad schemes
   (`[data-md-color-scheme^="bondad-"]`) so a site palette isn't recoloured.
