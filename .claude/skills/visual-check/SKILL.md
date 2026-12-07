@@ -37,11 +37,23 @@ node .claude/skills/visual-check/scripts/check.mjs \
 ```
 
 `reference` is what the design files show and what Bondad-KB uses; the demo's
-own `zensical.toml` uses the same flags. Check every layout change in all
-profiles before committing it: the reference profile against the design
-files, the others for "works and looks intentional", not pixel matching.
-When the user wants to look too, run `serve` in the background and give
-them the URLs.
+own `zensical.toml` uses the same flags, so a plain `zensical build` is the
+reference profile.
+
+Which profiles to check depends on what the change touches. The flags
+don't only change the nav: they move the header (sticky tabs live inside
+it), change the page grid (`toc.integrate` drops the right column) and add
+footer links.
+
+| The change styles… | Check |
+|---|---|
+| content inside the page: typography, admonitions, code, tables, blog rows and posts, About, 404, colours and tokens | the reference profile only |
+| the header, tabs, sidebars, TOC, breadcrumb, footer, frame or column widths: anything touching `.md-header`, `.md-tabs`, `.md-nav`, `.md-sidebar`, `.md-main__inner`, `.md-content`, `.md-footer`, `.md-path`, `.md-top` | every profile |
+
+Compare the reference profile against the design files; the others only need
+to work and look intentional, not match pixels. When unsure, build them
+all: it takes seconds. When the user wants to look too, run `serve` in the
+background and give them the URLs.
 
 ## What it checks
 
