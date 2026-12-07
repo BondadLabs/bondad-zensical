@@ -59,10 +59,17 @@ features = [
   "toc.follow",
 ]
 
+# Theme settings (README, "Options").
+[project.extra.bondad]
+footer_about = "A demo of the bondad theme: a blog, a set of notes and an about page."
+
+# The footer's Connect column lists these by name.
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
+name = "GitHub"
 link = "https://github.com/BondadLabs/bondad-zensical"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/mastodon"
+name = "Mastodon"
 link = "https://mastodon.social/@example"

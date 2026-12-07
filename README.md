@@ -72,10 +72,48 @@ accent = "custom"
 Always use `primary = "custom"` and `accent = "custom"` with the Bondad
 schemes. Any other value applies one of Zensical's built-in colours on top.
 
+## Options
+
+Theme settings live under `[project.extra.bondad]`. All are optional.
+
+```toml
+[project.extra.bondad]
+footer_about = "A demo of the bondad theme."
+```
+
+| Option | Default | What it does |
+|--------|---------|--------------|
+| `footer_about` | none | A short line under the wordmark in the footer. |
+
+### The footer
+
+The footer has three columns over a bottom row:
+
+- **The wordmark** (`site_name`) and `footer_about`.
+- **Navigate:** the top-level nav items, plus the blog archive when the
+  blog plugin adds one (the blog must be a nav section,
+  `Blog: ["blog/index.md"]`, for its archive to appear in the nav).
+- **Connect:** the RSS feed when the `rss` plugin is on, then
+  `extra.social` links by `name` (give each one a `name`, or the
+  link's host is shown).
+- **Bottom row:** `copyright` and "Made with Zensical", then a
+  Light / Dark / System switch on wide screens.
+
+From 1220px wide the light/dark choice is the footer's Light / Dark /
+System switch. Below that it is Zensical's own icon toggle in the header,
+since on a phone the footer is a long scroll away. Both drive the same
+palette inputs, so the choice is applied and remembered once. The
+switch has a button for each mode the palette has (matched by each
+entry's `media` query, or by scheme name); a palette with a single entry
+has neither.
+
+With `navigation.footer` on, Zensical's previous/next links appear above
+it as two cards.
+
 ### If you override `main.html`
 
 The theme loads its stylesheets from its own `main.html`. If a site's
-`custom_dir` also has a `main.html`, copy the `fonts` and `styles` blocks
+`custom_dir` also has a `main.html`, copy the `fonts`, `styles` and `scripts` blocks
 from [`src/bondad_zensical/main.html`](src/bondad_zensical/main.html) into
 it. Otherwise the schemes won't load.
 

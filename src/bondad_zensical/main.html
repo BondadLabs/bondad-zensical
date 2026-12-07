@@ -18,3 +18,11 @@
   {{ super() }}
   <link rel="stylesheet" href="{{ 'assets/stylesheets/bondad.css' | url }}">
 {% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  {#- The footer's copy of the light/dark toggle (partials/footer.html). -#}
+  {% if config.theme.palette is not mapping and config.theme.palette | length > 1 %}
+    <script src="{{ 'assets/javascripts/bondad-scheme.js' | url }}"></script>
+  {% endif %}
+{% endblock %}
