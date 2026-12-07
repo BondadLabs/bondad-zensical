@@ -4,10 +4,11 @@
  *
  *   node check.mjs [--pages blog/,notes/] [--widths 1280,390]
  *                  [--schemes light,dark] [--out DIR] [--no-shots]
- *                  [--site PATH]
+ *                  [--site PATH] [--viewport]
  *
  * For every page × width × scheme it:
  *   - saves a full-page screenshot as <out>/<page>_<width>_<scheme>.png
+ *     (only the first screen with --viewport)
  *   - checks JetBrains Mono is loaded (other monos make comparisons useless)
  *   - audits text contrast: 4.5:1, or 3:1 for large text (≥24px, or ≥18.66px
  *     bold), against the composited background behind it
@@ -213,7 +214,7 @@ for (const scheme of schemes) {
         names.filter((n) => !document.querySelector(`[data-md-component=${n}]`)), REQUIRED_HOOKS);
       const { contrast, targets } = await page.evaluate(audit);
       const name = (path.replace(/\/$/, "").replace(/[\/.]/g, "-") || "home") + `_${width}_${scheme}`;
-      if (!args["no-shots"]) await page.screenshot({ path: join(out, name + ".png"), fullPage: true });
+      if (!args["no-shots"]) await page.screenshot({ path: join(out, name + ".png"), fullPage: !args.viewport });
       const entry = { page: path || "/", width, scheme, font, missingHooks: hooks, errors, contrast, targets };
       report.push(entry);
       const bad = !font || hooks.length || errors.length || contrast.length;

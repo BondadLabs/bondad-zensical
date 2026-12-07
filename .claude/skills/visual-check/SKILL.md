@@ -16,7 +16,8 @@ node .claude/skills/visual-check/scripts/check.mjs
 Options: `--pages blog/,notes/` (paths under the site root; `""` is the
 home page, `404.html` the 404), `--widths 1280,1000,390`,
 `--schemes light,dark`, `--out DIR` (default `.cache/visual-check/`),
-`--no-shots` (checks only). It serves `site/` itself on a free port and
+`--no-shots` (checks only), `--viewport` (screenshot the first screen
+only, for header and above-the-fold work). It serves `site/` itself on a free port and
 drives the installed Google Chrome; no browser download.
 
 ## Feature profiles
