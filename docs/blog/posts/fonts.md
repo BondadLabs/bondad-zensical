@@ -6,12 +6,12 @@ categories: [Meta]
 tags: [theme]
 ---
 
-# Inter and JetBrains Mono
+# One typeface: JetBrains Mono
 
-Why the theme pairs Inter for body text with JetBrains Mono for code and,
-with the terminal accents on, for headings.
+Why the theme sets everything, body text included, in JetBrains Mono.
 
 <!-- more -->
 
 JetBrains Mono ExtraBold is also the face of the wordmark, so the
-headings and the logo read as the same voice.
+page and the logo read as the same voice. One family also means one font
+request, in four weights.

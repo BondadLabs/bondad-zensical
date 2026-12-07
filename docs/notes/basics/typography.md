@@ -1,8 +1,7 @@
 # Typography
 
-Body copy is set in Inter. With the terminal accents on, `h1` to `h3` switch
-to JetBrains Mono and the page title gets a coral prompt. Here is a
-[link to the home page](index.md) and an [external link](https://zensical.org/).
+Everything is set in JetBrains Mono: body copy, headings and code. Here is a
+[link to the home page](../../index.md) and an [external link](https://zensical.org/).
 
 ## Second-level heading
 

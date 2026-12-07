@@ -1,11 +1,11 @@
 # demo
 
-A [Zensical](https://zensical.org/) theme with the bondad.org colours: a dark
-scheme (`bondad-dark`), a light one (`bondad-light`), and optional terminal
-accents (mono headings, a coral prompt, a blinking cursor).
+A [Zensical](https://zensical.org/) theme: one framed, monospace column
+for a blog, a set of notes and an about page, in a dark scheme
+(`bondad-dark`) and a light one (`bondad-light`).
 
-This site is the theme's demo. Every page shows a group of components; flip
-the scheme with the toggle in the header to check both.
+This site is the theme's demo. Flip the scheme with the toggle in the
+header to check both.
 
 ## Enable it
 
@@ -14,18 +14,13 @@ the scheme with the toggle in the header to check both.
 name = "bondad"
 ```
 
-That's all a site needs. The theme brings its own palette, fonts, favicon
-and logo. Set any of them in `[project.theme]` to override the default.
+The theme brings its own palette, fonts, favicon and logo. Set any of them
+in `[project.theme]` to override the default. The README lists the
+navigation features the design is built around.
 
-## What's on each page
+## What's where
 
-| Page | Shows |
-|------|-------|
-| [Typography](typography.md) | Headings, links, lists, tables, inline code, keys, mark, insert and delete, footnotes |
-| [Admonitions](admonitions.md) | Every admonition type, plain and collapsible |
-| [Code](code.md) | Code blocks in several languages, highlighted lines, annotations, tabs |
-| [Diagrams](diagrams.md) | Mermaid flowchart and sequence diagram |
-| [Blog](blog/index.md) | Post excerpts, authors, categories, tags, read time, a pinned post, a draft (shown under `serve` only), pagination, archive |
-
-Search lives in the header; the footer has previous/next links, the
-copyright and social icons.
+| Section | Shows |
+|---------|-------|
+| [Blog](blog/index.md) | The post index, posts, categories, tags, read time, a pinned post, a draft (under `serve` only), pagination and the archive |
+| [Notes](notes/index.md) | The docs layout, with every Markdown element: [typography](notes/basics/typography.md), [admonitions](notes/basics/admonitions.md), [code](notes/components/code.md) and [diagrams](notes/components/diagrams.md) |

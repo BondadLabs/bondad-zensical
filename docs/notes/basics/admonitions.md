@@ -4,7 +4,7 @@ Each type takes its hue from the palette: blue, violet, green, amber, coral
 or muted grey.
 
 !!! note
-    `note`, `info` and `todo` are blue. Here's a [link](index.md) and
+    `note`, `info` and `todo` are blue. Here's a [link](../../index.md) and
     `inline code` inside one.
 
 !!! abstract

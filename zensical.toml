@@ -1,5 +1,5 @@
 # Demo site for the bondad theme. Every page under docs/ exists to show a
-# component in both schemes; build it with `uv run zensical serve`.
+# part of the design in both schemes; build it with `uv run zensical serve`.
 #
 # Note what's missing: no extra_css, palette, font, favicon or logo. The
 # theme supplies all of them.
@@ -8,16 +8,31 @@
 site_name = "demo"
 site_description = "Demo and reference for the bondad Zensical theme."
 site_author = "Jane Doe"
+# Instant navigation and link previews need a site_url. This is where
+# `zensical serve` runs; a deployed site sets its own address.
+site_url = "http://127.0.0.1:8000/"
 copyright = "© 2026 Jane Doe"
 
+# The design's navigation: the top level becomes the header tabs; inside
+# a section, the second level becomes the sidebar's group headings and the
+# third level the pages. Blog is a one-page section so the blog plugin
+# adds its archive and categories to the nav. The home page (index.md)
+# stays out of the tabs; the logo links to it.
 nav = [
-  { "Home" = "index.md" },
-  { "Typography" = "typography.md" },
-  { "Admonitions" = "admonitions.md" },
-  { "Code" = "code.md" },
-  { "Diagrams" = "diagrams.md" },
-  { "Blog" = "blog/index.md" },
+  { "Blog" = ["blog/index.md"] },
+  { "Notes" = [
+    "notes/index.md",
+    { "Basics" = [
+      "notes/basics/typography.md",
+      "notes/basics/admonitions.md",
+    ] },
+    { "Components" = [
+      "notes/components/code.md",
+      "notes/components/diagrams.md",
+    ] },
+  ] },
 ]
+not_in_nav = "/index.md"
 
 # Blog demo: three posts per page so pagination shows with only a few posts.
 [project.plugins.blog]
@@ -27,20 +42,22 @@ pagination_per_page = 3
 
 [project.theme]
 name = "bondad"
+# The layout flags are the design's (the "reference" profile of the visual
+# check); .claude/skills/visual-check builds the demo with other sets too.
 features = [
   "content.code.annotate",
   "content.code.copy",
   "content.tabs.link",
-  "navigation.footer",
   "navigation.instant",
-  "navigation.top",
   "navigation.tracking",
   "search.highlight",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.sections",
+  "navigation.indexes",
+  "navigation.path",
+  "toc.follow",
 ]
-
-# Uncomment for a plain recolour without the mono headings, prompt and cursor.
-# [project.extra.bondad]
-# terminal = false
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"

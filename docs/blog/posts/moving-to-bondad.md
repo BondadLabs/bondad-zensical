@@ -6,8 +6,8 @@ authors: [jane]
 categories: [Setup, Guides]
 tags: [setup, upgrade]
 links:
-  - code.md
-  - admonitions.md
+  - notes/components/code.md
+  - notes/basics/admonitions.md
 ---
 
 # Moving an existing site to bondad
