@@ -98,15 +98,24 @@ Context is re-read on every step, and images cost far more than text, so:
   padding, which rule won) with
   `node .claude/skills/visual-check/scripts/measure.mjs PAGE SELECTOR...`.
   Take a screenshot only once the numbers look right.
+- **Script behaviour, don't photograph it.** Check clicks, toggles,
+  search and navigation with `interact.mjs PAGE STEP...`, which prints
+  one line per step.
+- **Diff instead of re-reviewing.** `check.mjs --diff` compares against
+  the last commit and lists only the runs whose pixels changed, with a
+  crop of the changed box. Look at those crops, not every page.
 - **Screenshot small.** Crop to the element that changed. Take full-page
   shots once per component, before committing, to review the whole page.
 - **Batch edits.** Make several CSS changes, then build and check once.
 - **Audit profiles once per component.** `profiles.py check` builds and
   audits all of them in one line each; run it before the commit, not
   after every tweak.
-- **Don't dump files.** Use `upstream.py show` for upstream templates and
+- **Don't dump files.** Use `upstream.py show` for upstream templates,
+  `upstream.py css SELECTOR` for the upstream rules you're overriding, and
   search the design files for the part you need; never print whole
   bundles, stylesheets or design files.
+- **Keep tool output in `.tool-cache/`.** `zensical build --clean` wipes
+  `.cache/`.
 - **Ask when feedback is ambiguous.** Ask which width, scheme or element
   is meant before rebuilding anything.
 - **One component per chat.** When a component is committed and the
