@@ -110,6 +110,28 @@ has neither.
 With `navigation.footer` on, Zensical's previous/next links appear above
 it as two cards.
 
+### Navigation
+
+The theme works with any of Zensical's navigation features. The design
+uses these, and they're what the demo site sets:
+
+```toml
+features = [
+  "navigation.tabs",         # top-level sections as header tabs
+  "navigation.tabs.sticky",  # tabs in the header row, not below it
+  "navigation.sections",     # second level as sidebar group headings
+  "navigation.indexes",      # section index pages, linked as `$ ls ~/<section>`
+  "navigation.path",         # the `~ / notes / basics` breadcrumb
+  "toc.follow",              # "On this page" keeps the current heading in view
+]
+```
+
+On wide screens a docs page has three columns: the section's pages
+(with tabs, only the current section), the page (up to 74 characters wide)
+and "On this page", whose current heading gets an accent bar. Below
+1220px the section navigation moves into Zensical's drawer, and on phones
+"On this page" moves into its floating button.
+
 ### If you override `main.html`
 
 The theme loads its stylesheets from its own `main.html`. If a site's

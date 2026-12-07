@@ -16,6 +16,7 @@
  *   5. Frame       the framed column and type every page gets.
  *   6. Header      Zensical's header as the Bondad top bar.
  *   7. Footer      partials/footer.html: columns, bottom row, scheme switch.
+ *   8. Docs        the three columns: section nav, page, "On this page".
  *
  * Every text colour here is at least 4.5:1 on the background it sits on.
  */
@@ -1076,4 +1077,335 @@ body {
   .bondad-footer__about {
     grid-column: 1 / -1;
   }
+}
+
+/* =============================================================== 8. Docs */
+
+/* Zensical's three columns, restyled: section navigation (210px, a hairline
+   on its right), the page (centred, up to 74ch) and "On this page" (190px).
+   Only the wide layout (from 76.25em, where both sidebars are columns) is
+   resized; below that Zensical's drawer and TOC button are kept. */
+
+/* Breadcrumb (`navigation.path`): `~ / notes / basics`, muted. The first
+   item is the home page; it shows as `~` and keeps its name for screen
+   readers. */
+.md-path {
+  font-size: 13px;
+}
+
+.md-path__list {
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.md-path__link {
+  text-transform: lowercase;
+}
+
+.md-path__item:not(:first-child)::before {
+  content: "/";
+  width: auto;
+  height: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: none;
+}
+
+.md-path__item:first-child .md-path__link {
+  font-size: 0;
+}
+
+.md-path__item:first-child .md-path__link::before {
+  content: "~";
+  font-size: 13px;
+}
+
+[data-md-color-scheme^="bondad-"] .md-path__item:not(:first-child)::before {
+  color: var(--bondad-mark);
+}
+
+[data-md-color-scheme^="bondad-"] .md-path__link {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-path__link:hover,
+[data-md-color-scheme^="bondad-"] .md-path__link:focus-visible {
+  color: var(--bondad-primary);
+}
+
+/* Title block: the h1 over a hairline. */
+.md-typeset h1 {
+  padding-bottom: 24px;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset h1 {
+  border-bottom: 1px solid var(--bondad-rule);
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-main__inner {
+    max-width: none;
+    margin: 0;
+  }
+
+  /* Both sidebars: sticky columns, flush with the frame. */
+  .md-sidebar {
+    top: 0;
+    padding: 0;
+  }
+
+  .md-sidebar--primary {
+    width: 210px;
+  }
+
+  .md-sidebar__scrollwrap {
+    margin: 0;
+  }
+
+  .md-sidebar--primary .md-sidebar__inner {
+    padding: 32px 18px 32px 28px;
+  }
+
+  /* The hairline right of the section nav runs the page's full height, so
+     it sits on the content, not on the (viewport-tall) sticky sidebar. */
+  [data-md-color-scheme^="bondad-"] .md-sidebar--primary:not([hidden]) ~ .md-content {
+    border-left: 1px solid var(--bondad-rule);
+  }
+
+  /* The page: up to 74 characters of 16px body text (710px), centred
+     between the columns; the breadcrumb lines up with it. */
+  .md-content__inner,
+  .md-path {
+    box-sizing: content-box;
+    max-width: 710px;
+    margin-inline: auto !important;
+    padding-inline: 40px;
+  }
+
+  .md-path {
+    padding-top: 32px;
+    margin-top: 0;
+  }
+
+  .md-content__inner {
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+
+  .md-path:not([hidden]) + .md-content__inner {
+    padding-top: 12px;
+  }
+
+  .md-content__inner::before {
+    display: none;
+  }
+
+  /* Section navigation. With tabs the section is lifted into the sidebar;
+     its index link (hidden upstream) becomes `$ ls ~/<section>`. */
+  .md-nav--primary {
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .md-nav--primary .md-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .md-nav--primary .md-nav__item {
+    padding: 0;
+  }
+
+  .md-nav--primary .md-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    margin: 0;
+    padding: 0 10px;
+    border-radius: 6px;
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container {
+    display: flex;
+    margin-bottom: 20px;
+    padding: 0;
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a {
+    gap: 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a::before {
+    content: "$";
+    margin-right: 0.6em;
+    font-weight: 700;
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a .md-ellipsis {
+    display: flex;
+  }
+
+  .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a .md-ellipsis::before {
+    content: "ls ~/";
+  }
+
+  /* Groups: the second level as small uppercase headings. */
+  .md-nav--primary .md-nav__item--section {
+    margin: 0;
+  }
+
+  .md-nav--primary .md-nav__item--section + .md-nav__item--section {
+    margin-top: 20px;
+  }
+
+  .md-nav--primary .md-nav__item--section > .md-nav__link:not(.md-nav__container) {
+    min-height: 0;
+    padding: 0 10px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .md-nav--primary .md-nav__link--active {
+    font-weight: 700;
+  }
+
+  [dir] .md-nav--integrated > .md-nav__list > .md-nav__item--active .md-nav--secondary {
+    margin: 4px 0 8px 10px;
+    border: 0;
+  }
+}
+
+/* "On this page" is a column from 60em (Zensical moves it into the drawer
+   below that), so its rules start there, not at the wide layout. */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary {
+    width: 190px;
+    padding: 0;
+  }
+
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    margin: 0;
+  }
+
+  .md-sidebar--secondary .md-sidebar__inner {
+    padding: 32px 28px 32px 0;
+  }
+
+  /* On this page: a label, then the headings on a hairline rail; the
+     current one (toc.follow / tracking) gets a 2px accent bar. The same
+     rail is used when `toc.integrate` puts the list in the section nav. */
+  .md-sidebar--secondary .md-nav {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .md-sidebar--secondary .md-nav__title {
+    position: static;
+    margin: 0 0 10px;
+    padding: 0;
+    background: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    box-shadow: none;
+  }
+
+  .md-nav--secondary .md-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .md-nav--secondary > .md-nav__list {
+    padding-left: 12px;
+  }
+
+  /* Upstream indents nested lists ([dir] selectors); here the links
+     indent instead, so every bar lands on the one rail. */
+  [dir] .md-nav--secondary .md-nav .md-nav__list {
+    margin: 0;
+  }
+
+  .md-nav--secondary .md-nav__item {
+    padding: 0;
+  }
+
+  .md-nav--secondary .md-nav__link {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    margin: 0 0 0 -13px;
+    padding: 0 0 0 12px;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  /* Deeper headings indent 10px a level, up to three levels. */
+  .md-nav--secondary .md-nav .md-nav__link {
+    padding-left: 22px;
+  }
+
+  .md-nav--secondary .md-nav .md-nav .md-nav__link {
+    padding-left: 32px;
+  }
+
+  .md-nav--secondary .md-nav__link--active {
+    font-weight: 700;
+  }
+
+  [data-md-color-scheme^="bondad-"] .md-nav--secondary > .md-nav__list {
+    border-left: 1px solid var(--bondad-rule);
+  }
+}
+
+/* Colours, at every width: muted links, the accent on hover; the current
+   page as a pill, the current heading in the accent. */
+[data-md-color-scheme^="bondad-"] .md-nav__link,
+[data-md-color-scheme^="bondad-"] .md-nav__title,
+[data-md-color-scheme^="bondad-"] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a::before {
+  color: var(--bondad-primary);
+}
+
+[data-md-color-scheme^="bondad-"] .md-nav__link[href]:hover,
+[data-md-color-scheme^="bondad-"] .md-nav__link[href]:focus-visible,
+[data-md-color-scheme^="bondad-"] .md-nav__link[for]:hover,
+[data-md-color-scheme^="bondad-"] .md-nav__link[for]:focus-visible {
+  color: var(--bondad-primary);
+}
+
+[data-md-color-scheme^="bondad-"] .md-nav--primary .md-nav__item .md-nav__link--active {
+  background: var(--bondad-pill);
+  color: var(--bondad-fg);
+}
+
+[data-md-color-scheme^="bondad-"] .md-nav__item--section > .md-nav__link:not(.md-nav__container) {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-nav--secondary .md-nav__item .md-nav__link--active {
+  border-left-color: var(--bondad-primary);
+  background: none;
+  color: var(--bondad-primary);
+}
+
+/* `$ ls ~/<section>` on the section's own index page: no pill, just the
+   foreground colour. */
+[data-md-color-scheme^="bondad-"] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a.md-nav__link--active {
+  background: none;
+  color: var(--bondad-fg);
 }
