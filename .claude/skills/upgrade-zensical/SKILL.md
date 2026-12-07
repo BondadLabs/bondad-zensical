@@ -52,8 +52,9 @@ reviewed change, never a silent drift. Tools are in the
 
 8. **Verify** with the [visual-check](../visual-check/SKILL.md) skill: the
    demo builds with no warnings (`uv run zensical build --clean`), the
-   checks pass, and the screenshots match the previous release's. Compare
-   them, don't only run the script.
+   checks pass in every profile (`profiles.py check`), and full-page
+   screenshots (`--full`) match the previous release's. Compare them,
+   don't only run the script.
 
 9. **Commit** as `Upgrade Zensical to <version>`, listing ported overrides
    and anything the user should look at. Bump the theme's patch version if

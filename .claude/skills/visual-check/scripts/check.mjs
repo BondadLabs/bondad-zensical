@@ -3,12 +3,15 @@
  * Screenshots and automated checks for the built demo site (site/).
  *
  *   node check.mjs [--pages blog/,notes/] [--widths 1280,390]
- *                  [--schemes light,dark] [--out DIR] [--no-shots]
- *                  [--site PATH] [--viewport]
+ *                  [--schemes light,dark] [--out DIR] [--site PATH]
+ *                  [--shots | --full | --clip SELECTOR]
+ *
+ * Screenshots cost far more tokens to look at than the text report, so
+ * none are taken by default. --shots saves the first screen, --full the
+ * whole page, --clip only the first element matching SELECTOR (e.g.
+ * ".md-footer"), as <out>/<page>_<width>_<scheme>.png.
  *
  * For every page × width × scheme it:
- *   - saves a full-page screenshot as <out>/<page>_<width>_<scheme>.png
- *     (only the first screen with --viewport)
  *   - checks JetBrains Mono is loaded (other monos make comparisons useless)
  *   - audits text contrast: 4.5:1, or 3:1 for large text (≥24px, or ≥18.66px
  *     bold), against the composited background behind it
@@ -214,7 +217,13 @@ for (const scheme of schemes) {
         names.filter((n) => !document.querySelector(`[data-md-component=${n}]`)), REQUIRED_HOOKS);
       const { contrast, targets } = await page.evaluate(audit);
       const name = (path.replace(/\/$/, "").replace(/[\/.]/g, "-") || "home") + `_${width}_${scheme}`;
-      if (!args["no-shots"]) await page.screenshot({ path: join(out, name + ".png"), fullPage: !args.viewport });
+      const shot = join(out, name + ".png");
+      if (args.clip) {
+        const el = page.locator(String(args.clip)).first();
+        if (await el.count()) await el.screenshot({ path: shot });
+      } else if (args.full || args.shots) {
+        await page.screenshot({ path: shot, fullPage: !!args.full });
+      }
       const entry = { page: path || "/", width, scheme, font, missingHooks: hooks, errors, contrast, targets };
       report.push(entry);
       const bad = !font || hooks.length || errors.length || contrast.length;
@@ -234,5 +243,6 @@ for (const scheme of schemes) {
 await browser.close();
 server.close();
 await writeFile(join(out, "report.json"), JSON.stringify(report, null, 2));
-console.log(`\nscreenshots and report.json in ${out}`);
+const took = args.clip || args.full || args.shots;
+console.log(`\n${took ? "screenshots and " : ""}report.json in ${out}`);
 process.exit(failed ? 1 : 0);

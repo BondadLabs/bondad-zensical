@@ -81,8 +81,9 @@ scheme is one token block named `bondad-<name>-light|dark` (see README,
 - **Scope** colour rules to the Bondad schemes
   (`[data-md-color-scheme^="bondad-"]`) so a site palette isn't recoloured.
 - **Verify in a browser.** After any template, CSS or JS change, build and
-  run the [visual-check](.claude/skills/visual-check/SKILL.md) skill, then
-  look at the screenshots, in both schemes, at desktop and phone widths.
+  run the [visual-check](.claude/skills/visual-check/SKILL.md) skill, in
+  both schemes, at desktop and phone widths, and look at the result
+  (see "Working economically" for how to do that cheaply).
 - **Upgrades** of Zensical follow the
   [upgrade-zensical](.claude/skills/upgrade-zensical/SKILL.md) skill.
 - **README:** every option, required feature flag and front-matter field
@@ -100,8 +101,9 @@ Context is re-read on every step, and images cost far more than text, so:
 - **Screenshot small.** Crop to the element that changed. Take full-page
   shots once per component, before committing, to review the whole page.
 - **Batch edits.** Make several CSS changes, then build and check once.
-- **Audit profiles once per component.** Run all of them before the
-  commit, not after every tweak.
+- **Audit profiles once per component.** `profiles.py check` builds and
+  audits all of them in one line each; run it before the commit, not
+  after every tweak.
 - **Don't dump files.** Use `upstream.py show` for upstream templates and
   search the design files for the part you need; never print whole
   bundles, stylesheets or design files.

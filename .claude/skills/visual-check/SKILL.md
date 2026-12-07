@@ -1,6 +1,6 @@
 ---
 name: visual-check
-description: Screenshot the bondad demo site across pages, widths and both schemes, and audit contrast, touch targets, fonts, Zensical hooks and JS errors. Use after any change to the theme's templates, CSS or JS, before committing a component, when comparing against the design files, and as the last step of a Zensical upgrade.
+description: Audit the bondad demo site across pages, widths, both schemes and the navigation feature profiles (contrast, touch targets, fonts, Zensical hooks, JS errors), measure elements as text with measure.mjs, and take screenshots only when needed (opt-in, or clipped to one element). Use after any change to the theme's templates, CSS or JS, before committing a component, when comparing against the design files, and as the last step of a Zensical upgrade.
 ---
 
 # Visual check
@@ -16,8 +16,11 @@ node .claude/skills/visual-check/scripts/check.mjs
 Options: `--pages blog/,notes/` (paths under the site root; `""` is the
 home page, `404.html` the 404), `--widths 1280,1000,390`,
 `--schemes light,dark`, `--out DIR` (default `.cache/visual-check/`),
-`--no-shots` (checks only), `--viewport` (screenshot the first screen
-only, for header and above-the-fold work). It serves `site/` itself on a free port and
+`--site PATH`. No screenshots by default: the text report is enough for
+the audit, and images are expensive to look at. Add `--clip SELECTOR`
+for just one element (`--clip .md-footer`), `--shots` for the first
+screen, or `--full` for the whole page (once per component, before
+committing). It serves `site/` itself on a free port and
 drives the installed Google Chrome; no browser download.
 
 ## Measuring without screenshots
@@ -48,10 +51,13 @@ footer links, back-to-top):
 P=.claude/skills/visual-check/scripts/profiles.py
 python3 $P list                       # reference, tabs, minimal, integrate, expand, prune, extras
 python3 $P build                      # all, into .cache/profiles/<name>/site/
+python3 $P check                      # build + audit all: one line per profile
+python3 $P check reference tabs -- --pages notes/ --widths 1280,390
 python3 $P serve                      # http://127.0.0.1:8931/<name>/site/ for the user
-node .claude/skills/visual-check/scripts/check.mjs \
-  --site .cache/profiles/tabs/site --out .cache/visual-check/tabs
 ```
+
+Anything after `--` goes to check.mjs (add `--clip …` or `--shots` there
+for screenshots, saved in `.cache/visual-check/<profile>/`).
 
 `reference` is what the design files show and what Bondad-KB uses; the demo's
 own `zensical.toml` uses the same flags, so a plain `zensical build` is the
@@ -89,7 +95,8 @@ excluding elements from the check.
 
 ## What it can't check
 
-Look at the screenshots yourself. Open them with the Read tool and compare
+Look at the screenshots yourself, but measure first (`measure.mjs`) and
+take them clipped to what changed. Open them with the Read tool and compare
 them with the design. For the 0.2 redesign, the references are the canvas
 files in `design/blog-redesign/` (local only, never committed); their inline
 styles and each file's `renderVals()` hold the exact values. Check layout,

@@ -9,10 +9,15 @@ setting and flag is kept.
   profiles.py list                  profiles and their flags
   profiles.py build [NAME...]       build all (or the named) profiles into
                                     .cache/profiles/<name>/site/
+  profiles.py check [NAME...] [-- CHECK_ARGS]
+                                    build, then run check.mjs on each and
+                                    print one line per profile (plus any
+                                    FAIL lines); CHECK_ARGS go to check.mjs,
+                                    e.g. -- --pages notes/ --widths 1280,390
   profiles.py serve [--port N]      serve .cache/profiles/ for a browser:
                                     http://127.0.0.1:N/<name>/site/
 
-Then check one with
+Or check one by hand with
   node check.mjs --site .cache/profiles/<name>/site --out .cache/visual-check/<name>
 
 Zensical only accepts a docs_dir inside the config's folder (and resolves
@@ -97,6 +102,31 @@ def build(names: list[str]) -> int:
     return 1 if failed else 0
 
 
+def check(names: list[str], check_args: list[str]) -> int:
+    names = names or list(PROFILES)
+    if build(names):
+        return 1
+    script = Path(__file__).with_name("check.mjs")
+    failed = 0
+    for name in names:
+        result = subprocess.run(
+            ["node", str(script), "--site", str(OUT / name / "site"),
+             "--out", str(ROOT / ".cache" / "visual-check" / name), *check_args],
+            capture_output=True, text=True)
+        lines = result.stdout.splitlines()
+        fails = [l for l in lines if l.startswith("FAIL")]
+        warns = sum(l.startswith("warn") for l in lines)
+        runs = sum(l[:4] in ("FAIL", "warn", " ok ") for l in lines)
+        ok = result.returncode == 0 and not fails
+        failed += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {name:10} {runs} runs, {len(fails)} failed, {warns} with warnings")
+        for line in fails:
+            print("     " + line)
+        if result.returncode not in (0, 1):
+            print(result.stderr.strip()[-2000:], file=sys.stderr)
+    return 1 if failed else 0
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -104,15 +134,21 @@ def main() -> None:
     sub.add_parser("list")
     p = sub.add_parser("build")
     p.add_argument("names", nargs="*")
+    p = sub.add_parser("check")
+    p.add_argument("names", nargs="*")
     p = sub.add_parser("serve")
     p.add_argument("--port", type=int, default=8931)
-    args = parser.parse_args()
+    argv = sys.argv[1:]
+    check_args = argv[argv.index("--") + 1:] if "--" in argv else []
+    args = parser.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
 
     if args.command == "list":
         for name, flags in PROFILES.items():
             print(f"{name:10} {', '.join(flags) or '(no layout flags)'}")
     elif args.command == "build":
         sys.exit(build(args.names))
+    elif args.command == "check":
+        sys.exit(check(args.names, check_args))
     else:
         handler = functools.partial(http.server.SimpleHTTPRequestHandler,
                                     directory=str(OUT))
