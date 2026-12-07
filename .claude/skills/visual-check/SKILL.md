@@ -19,6 +19,30 @@ home page, `404.html` the 404), `--widths 1280,1000,390`,
 `--no-shots` (checks only). It serves `site/` itself on a free port and
 drives the installed Google Chrome; no browser download.
 
+## Feature profiles
+
+The theme must work with any combination of Zensical's navigation
+features, not only the design's. `scripts/profiles.py` builds the demo
+once per profile, swapping only the layout flags (tabs, sticky tabs,
+sections, indexes, path, expand, prune, toc.follow / toc.integrate,
+footer links, back-to-top):
+
+```sh
+P=.claude/skills/visual-check/scripts/profiles.py
+python3 $P list                       # reference, tabs, minimal, integrate, expand, prune, extras
+python3 $P build                      # all, into .cache/profiles/<name>/site/
+python3 $P serve                      # http://127.0.0.1:8931/<name>/site/ for the user
+node .claude/skills/visual-check/scripts/check.mjs \
+  --site .cache/profiles/tabs/site --out .cache/visual-check/tabs
+```
+
+`reference` is what the design files show and what Bondad-KB uses; the demo's
+own `zensical.toml` uses the same flags. Check every layout change in all
+profiles before committing it: the reference profile against the design
+files, the others for "works and looks intentional", not pixel matching.
+When the user wants to look too, run `serve` in the background and give
+them the URLs.
+
 ## What it checks
 
 | Check | Fails when |
