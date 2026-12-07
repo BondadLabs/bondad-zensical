@@ -1,9 +1,8 @@
 # bondad-zensical
 
-The Bondad theme for [Zensical](https://zensical.org/): the bondad.org colours
-as two schemes, `bondad-dark` and `bondad-light`, plus optional terminal
-accents (mono headings, a coral `>` prompt before the page title, a blinking
-cursor after the site name).
+The Bondad theme for [Zensical](https://zensical.org/): one framed, monospace
+column in the bondad.org colours, as two schemes, `bondad-dark` and
+`bondad-light`.
 
 Built for Zensical 0.1.5 (Python 3.11+). The package pins that exact
 version, because the theme builds on Zensical's own templates; new Zensical
@@ -55,7 +54,7 @@ be overridden in `[project.theme]`:
 | Setting | Default |
 |---------|---------|
 | `palette` | Follow the system, with a toggle: system → `bondad-light` → `bondad-dark` |
-| `font.text` / `font.code` | Inter / JetBrains Mono |
+| `font.text` / `font.code` | JetBrains Mono / JetBrains Mono |
 | `favicon` | `assets/images/favicon.svg`: the `b_` tile, inverted in dark browser themes |
 | `logo` | `assets/images/logo.svg`: the same tile, fixed dark |
 
@@ -79,20 +78,6 @@ The theme loads its stylesheets from its own `main.html`. If a site's
 `custom_dir` also has a `main.html`, copy the `fonts` and `styles` blocks
 from [`src/bondad_zensical/main.html`](src/bondad_zensical/main.html) into
 it. Otherwise the schemes won't load.
-
-## Options
-
-```toml
-[project.extra.bondad]
-terminal = false
-```
-
-| Option | Default | Effect |
-|--------|---------|--------|
-| `terminal` | `true` | Mono, extra-bold `h1` to `h3`; coral `> ` before the page title and before each post title on a blog index (titles in the heading colour, coral on hover); blinking `_` cursor after the site name in the header; brand-coloured text selection. Set to `false` for a plain recolour. |
-
-The accents only apply under the Bondad schemes. The cursor stops blinking
-when the reader prefers reduced motion.
 
 ## Palette
 

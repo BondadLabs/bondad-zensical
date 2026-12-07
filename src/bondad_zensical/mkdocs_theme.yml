@@ -10,7 +10,7 @@ favicon: assets/images/favicon.svg
 logo: assets/images/logo.svg
 
 font:
-  text: Inter
+  text: JetBrains Mono
   code: JetBrains Mono
 
 palette:

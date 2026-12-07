@@ -1,5 +1,5 @@
 /*
- * Bondad colour schemes for Zensical (built for zensical 0.1.5).
+ * Bondad theme for Zensical: colour schemes and layout (built for zensical 0.1.5).
  *
  * Layout of this file:
  *
@@ -13,6 +13,7 @@
  *               inherit nothing from `default` or `slate`, so this sets all
  *               of what `[data-md-color-scheme=slate]` sets.
  *   4. Components  admonitions, headings and other non-variable rules.
+ *   5. Frame       the framed column and type every page gets.
  *
  * Every text colour here is at least 4.5:1 on the background it sits on.
  */
@@ -45,6 +46,13 @@
 
   --bondad-footer:        #080A0D;   /* classic variant only */
   --bondad-footer-dark:   #050608;
+
+  --bondad-rule:          #232A35;   /* hairlines: frame, rows, dividers */
+  --bondad-mark:          #4A5261;   /* crosshairs, dashes (decorative) */
+  --bondad-pill:          #1A2029;   /* active tab, current item, kbd */
+  --bondad-field:         #121720;   /* search box, cards */
+  --bondad-scrim:         rgba(0, 0, 0, 0.55);       /* behind dialogs */
+  --bondad-hit:           rgba(255, 107, 87, 0.2);   /* search matches */
 
   /* The modern variant's JS-rendered UI (search, dialogs) reads these as
      space-separated RGB triplets. */
@@ -82,6 +90,13 @@
 
   --bondad-footer:        #0E1116;
   --bondad-footer-dark:   #080A0D;
+
+  --bondad-rule:          #DDE1E7;
+  --bondad-mark:          #9AA3B2;
+  --bondad-pill:          #E7EAEF;
+  --bondad-field:         #FFFFFF;
+  --bondad-scrim:         rgba(14, 17, 22, 0.35);
+  --bondad-hit:           rgba(192, 57, 31, 0.14);
 
   --color-foreground:        14 17 22;
   --color-background:        246 247 249;
@@ -309,4 +324,79 @@
 [data-md-color-scheme^="bondad-"] .md-typeset .quote,
 [data-md-color-scheme^="bondad-"] .md-typeset .cite {
   --bondad-admonition: var(--bondad-muted);
+}
+
+/* ============================================================== 5. Frame */
+
+/* One centred column with hairline sides, shared by the header and the
+   container below it, so the frame runs unbroken down the page. Docs pages
+   (sidebars) use 1240px; single-column pages set --bondad-frame: 1120px. */
+
+html {
+  /* Upstream scales the root up to 150% on wide screens; the framed design
+     is laid out in fixed sizes, so it stays at 125% (1rem = 20px). */
+  font-size: 125%;
+}
+
+body {
+  --bondad-frame: 1240px;
+  padding: 0 24px;
+}
+
+/* body is a flex column, where auto margins would shrink these to their
+   content; the explicit width keeps them full-width up to the frame. */
+.md-header,
+.md-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--bondad-frame);
+  margin-inline: auto;
+}
+
+[data-md-color-scheme^="bondad-"] .md-header,
+[data-md-color-scheme^="bondad-"] .md-container {
+  border-inline: 1px solid var(--bondad-rule);
+}
+
+/* Type: JetBrains Mono everywhere (the theme's font.text and font.code),
+   headings bold rather than upstream's light h1. */
+.md-typeset h1 {
+  margin: 0 0 0.9rem;
+  font-size: 1.6rem;          /* 32px */
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.md-typeset h2 {
+  margin: 2rem 0 0.8rem;
+  font-size: 1.1rem;          /* 22px */
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.md-typeset h3 {
+  margin: 1.6rem 0 0.6rem;
+  font-size: 0.9rem;          /* 18px */
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.md-typeset h4 {
+  font-size: 0.8rem;          /* 16px */
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Text selection in the brand colour. */
+[data-md-color-scheme^="bondad-"] ::selection {
+  background: var(--md-accent-fg-color--transparent);
+}
+
+@media screen and (max-width: 44.9375em) {
+  body {
+    padding: 0 12px;
+  }
 }
