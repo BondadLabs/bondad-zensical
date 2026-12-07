@@ -17,6 +17,8 @@
  *   6. Header      Zensical's header as the Bondad top bar.
  *   7. Footer      partials/footer.html: columns, bottom row, scheme switch.
  *   8. Docs        the three columns: section nav, page, "On this page".
+ *   9. Content     what goes in a page: admonitions, code, tabs, tables,
+ *                  task lists, keys, footnotes, quotes.
  *
  * Every text colour here is at least 4.5:1 on the background it sits on.
  */
@@ -1408,4 +1410,355 @@ body {
 [data-md-color-scheme^="bondad-"] .md-nav--lifted > .md-nav__list > .md-nav__item--active > .md-nav__container > a.md-nav__link--active {
   background: none;
   color: var(--bondad-fg);
+}
+
+/* ============================================================ 9. Content */
+
+/* Page text: 16px at 1.8, as in the design's notes and posts. */
+.md-content__inner.md-typeset {
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.md-typeset a {
+  text-underline-offset: 0.2em;
+}
+
+/* Inline code: a small chip on the code surface. */
+.md-typeset :not(pre) > code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.84em;
+}
+
+/* Admonitions and collapsible blocks: a thin border and a light tint in
+   the type's colour (section 4 sets the colour), the title in that colour,
+   the body indented under the title. No thick left border. */
+.md-typeset .admonition,
+.md-typeset details {
+  margin: 1.4em 0;
+  padding: 0 16px 0 42px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 8px;
+  box-shadow: none;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+[dir] .md-typeset .admonition-title,
+[dir] .md-typeset summary {
+  margin: 0 -16px 0 -26px;
+  padding: 10px 16px 10px 26px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+[dir] .md-typeset .admonition-title::before,
+[dir] .md-typeset summary::before {
+  left: 0;
+  top: 12px;
+  width: 16px;
+  height: 16px;
+}
+
+.md-typeset details > summary {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+[dir] .md-typeset summary::after {
+  top: 12px;
+  right: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.md-typeset .admonition > :last-child,
+.md-typeset details > :last-child {
+  margin-bottom: 14px;
+}
+
+.md-typeset .admonition-title + *,
+.md-typeset summary + * {
+  margin-top: 0;
+}
+
+.md-typeset details:not([open]) > summary {
+  margin-bottom: 0;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .admonition,
+[data-md-color-scheme^="bondad-"] .md-typeset details {
+  border-color: color-mix(in srgb, var(--bondad-admonition) 30%, transparent);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .admonition-title,
+[data-md-color-scheme^="bondad-"] .md-typeset summary {
+  background: none;
+  color: var(--bondad-admonition);
+}
+
+/* Collapsible blocks: the chevron in the accent. */
+[data-md-color-scheme^="bondad-"] .md-typeset summary::after {
+  color: var(--bondad-primary);
+}
+
+/* Code blocks: one bordered box. A title (`title="…"`) becomes a bar over
+   the code, and the copy button moves into it: positioned against the
+   block rather than the <pre>, it sits top right whether or not there is
+   a title. */
+.md-typeset .highlight {
+  position: relative;
+  margin: 1.4em 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.md-typeset .highlight pre,
+.md-typeset .highlight .highlighttable {
+  position: static;
+  margin: 0;
+}
+
+.md-typeset .highlight pre > code,
+.md-typeset .highlight span.filename,
+.md-typeset .highlighttable .linenos {
+  border-radius: 0;
+}
+
+.md-typeset .highlight pre > code {
+  padding: 16px 18px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.md-typeset .highlighttable .linenos {
+  padding: 16px 0 16px 14px;
+  font-size: 14px;
+}
+
+/* The gutter's numbers on the same 1.75 lines as the code. */
+.md-typeset .highlighttable .linenodiv pre {
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.md-typeset .highlight span.filename {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 56px 0 16px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* The button keeps a backing in the code colour, so in a block with no
+   title it doesn't sit on top of a long first line. */
+.md-typeset .highlight .md-code__nav {
+  top: 2px;
+  right: 4px;
+  padding: 0;
+  border-radius: 6px;
+  background: var(--md-code-bg-color);
+}
+
+.md-typeset .highlight .md-code__button {
+  width: 36px;
+  height: 36px;
+}
+
+/* A code block inside a tab or an admonition loses its own frame. */
+.md-typeset .tabbed-block > .highlight:first-child {
+  margin: 0;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .highlight {
+  border: 1px solid var(--bondad-rule);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .highlight span.filename {
+  border-bottom: 1px solid var(--bondad-rule);
+  background-color: var(--md-code-bg-color);
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .highlight .md-code__button {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .highlight .md-code__button:hover,
+[data-md-color-scheme^="bondad-"] .md-typeset .highlight .md-code__button:focus-visible {
+  color: var(--bondad-primary);
+}
+
+/* Code annotations: round numbered badges in the accent, not upstream's
+   "+" marker. */
+.md-typeset .md-annotation__index {
+  width: auto;
+  overflow: visible;
+  vertical-align: 1px;
+}
+
+.md-typeset .md-annotation__index::before,
+.md-typeset .md-annotation__index::after {
+  display: none;
+}
+
+.md-typeset .md-annotation__index [data-md-annotation-id] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--md-text-font-family);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* Upstream lifts the marker over its open tooltip as a close button; a
+   20px badge would cover the note's text, so it stays underneath (a click
+   outside or Escape closes the note). */
+.md-typeset .md-tooltip--active + .md-annotation__index {
+  z-index: 0;
+}
+
+/* Upstream prints the number only in print styles. */
+.md-typeset .md-annotation__index [data-md-annotation-id]::after {
+  content: attr(data-md-annotation-id);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .md-annotation__index [data-md-annotation-id] {
+  background: var(--bondad-primary);
+  color: var(--bondad-bg);
+}
+
+/* Content tabs: 13px labels on a hairline, a 2px accent underline on the
+   active one. */
+.md-typeset .tabbed-labels > label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.js .md-typeset .tabbed-labels::before {
+  height: 2px;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .tabbed-labels {
+  box-shadow: inset 0 -1px 0 var(--bondad-rule);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .tabbed-labels > label {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"].js .md-typeset .tabbed-labels::before,
+.js [data-md-color-scheme^="bondad-"] .md-typeset .tabbed-labels::before {
+  background: var(--bondad-primary);
+}
+
+/* Tables: a bordered box with hairline rows and small uppercase headers;
+   wide tables scroll inside it. */
+.md-typeset table:not([class]) {
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.md-typeset table:not([class]) th {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.md-typeset table:not([class]) td {
+  padding: 10px 14px;
+  border-top: 0;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset table:not([class]) {
+  border: 1px solid var(--bondad-rule);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset table:not([class]) th {
+  border-bottom: 1px solid var(--bondad-rule);
+  background: var(--bondad-field);
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset table:not([class]) tr:not(:last-child) > td {
+  border-bottom: 1px solid var(--bondad-rule);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset table:not([class]) tbody tr:hover {
+  background: none;
+  box-shadow: none;
+}
+
+/* Task lists: checked boxes in the accent. */
+[data-md-color-scheme^="bondad-"] .md-typeset [type="checkbox"]:checked + .task-list-indicator::before {
+  background-color: var(--bondad-primary);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .task-list-indicator::before {
+  background-color: var(--bondad-muted);
+}
+
+/* Keys: a key cap with a thicker bottom edge. */
+.md-typeset kbd {
+  padding: 1px 7px;
+  border-radius: 5px;
+  box-shadow: none;
+  font-size: 12px;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset kbd {
+  border: 1px solid var(--bondad-rule);
+  border-bottom-width: 2px;
+  background: var(--bondad-field);
+  color: var(--bondad-fg);
+}
+
+/* Footnotes: small and muted under a hairline. */
+.md-typeset .footnote {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .footnote {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset .footnote > hr {
+  border-bottom-color: var(--bondad-rule);
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset hr {
+  border-bottom-color: var(--bondad-rule);
+}
+
+/* Quotes: a 2px rule and muted text. Not italic: JetBrains Mono's italic
+   reads poorly at length. */
+.md-typeset blockquote {
+  padding: 4px 0 4px 20px;
+}
+
+[data-md-color-scheme^="bondad-"] .md-typeset blockquote {
+  border-left: 2px solid var(--bondad-rule);
+  color: var(--bondad-muted);
 }
