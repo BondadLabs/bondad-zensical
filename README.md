@@ -5,7 +5,9 @@ as two schemes, `bondad-dark` and `bondad-light`, plus optional terminal
 accents (mono headings, a coral `>` prompt before the page title, a blinking
 cursor after the site name).
 
-Needs Zensical 0.1.0 or later (Python 3.11+).
+Built for Zensical 0.1.5 (Python 3.11+). The package pins that exact
+version, because the theme builds on Zensical's own templates; new Zensical
+releases arrive as theme updates.
 
 ## Install
 

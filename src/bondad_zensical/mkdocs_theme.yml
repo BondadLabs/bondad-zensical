@@ -1,4 +1,4 @@
-# Bondad theme for Zensical (tested with zensical 0.1.0).
+# Bondad theme for Zensical (built for zensical 0.1.5).
 #
 # Zensical maps `material` (and `zensical`) to its built-in theme, so this
 # inherits every built-in template, asset and default.
