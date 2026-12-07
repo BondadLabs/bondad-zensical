@@ -89,6 +89,28 @@ scheme is one token block named `bondad-<name>-light|dark` (see README,
   the theme reads is documented there. Breaking changes bump the minor
   version (0.x) and get a "what changed" section.
 
+## Working economically
+
+Context is re-read on every step, and images cost far more than text, so:
+
+- **Measure before you look.** Answer layout questions (alignment, widths,
+  padding, which rule won) with
+  `node .claude/skills/visual-check/scripts/measure.mjs PAGE SELECTOR...`.
+  Take a screenshot only once the numbers look right.
+- **Screenshot small.** Crop to the element that changed. Take full-page
+  shots once per component, before committing, to review the whole page.
+- **Batch edits.** Make several CSS changes, then build and check once.
+- **Audit profiles once per component.** Run all of them before the
+  commit, not after every tweak.
+- **Don't dump files.** Use `upstream.py show` for upstream templates and
+  search the design files for the part you need; never print whole
+  bundles, stylesheets or design files.
+- **Ask when feedback is ambiguous.** Ask which width, scheme or element
+  is meant before rebuilding anything.
+- **One component per chat.** When a component is committed and the
+  context is long, write a hand-off note (`HANDOFF-*.md`, git-excluded) so
+  a fresh chat can continue.
+
 ## Git
 
 - Commit each component as soon as it's finished and verified, one commit

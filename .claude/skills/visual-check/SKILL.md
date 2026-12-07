@@ -20,6 +20,22 @@ home page, `404.html` the 404), `--widths 1280,1000,390`,
 only, for header and above-the-fold work). It serves `site/` itself on a free port and
 drives the installed Google Chrome; no browser download.
 
+## Measuring without screenshots
+
+`scripts/measure.mjs` prints position, size and computed styles as text.
+Use it first; it answers most layout questions for far fewer tokens than
+an image.
+
+```sh
+node .claude/skills/visual-check/scripts/measure.mjs notes/basics/typography/ \
+  ".md-path" ".md-content__inner > h1" ".md-nav__link--active|::before" \
+  --width 1280 --scheme dark --props margin,padding,max-width
+```
+
+`SELECTOR|::before` measures a pseudo-element; `--all` lists every match;
+`--scroll SEL` and `--click SEL` set the page up first (TOC tracking, the
+drawer, an annotation). It serves `site/` itself; build first.
+
 ## Feature profiles
 
 The theme must work with any combination of Zensical's navigation
