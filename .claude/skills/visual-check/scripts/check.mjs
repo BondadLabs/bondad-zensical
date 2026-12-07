@@ -14,7 +14,8 @@
  *     bold), against the composited background behind it
  *   - audits touch targets: links, buttons, summaries and form controls under
  *     44×44px (inline links in running text are exempt, as in WCAG, and so
- *     are .md-nav__link rows, 32px by decision)
+ *     are .md-nav__link rows, 32px by decision, and stretched links whose
+ *     ::after overlay covers a larger box)
  *   - checks the Zensical hooks the theme must keep (data-md-component=…)
  *   - reports console errors and uncaught exceptions
  *
@@ -219,7 +220,7 @@ function audit() {
   const inline = (el) => {
     if (el.tagName !== "A") return false;
     if (getComputedStyle(el).display !== "inline") return false;
-    return !!el.closest("p, li, td, th, dd, blockquote, figcaption, .admonition, details");
+    return !!el.closest("p, li, td, th, dd, blockquote, figcaption, .admonition, details, .md-copyright");
   };
   document.querySelectorAll(
     "a[href], button, summary, input:not([type=hidden]), select, textarea, label[for], [role=button], [tabindex='0']"
@@ -231,6 +232,10 @@ function audit() {
     /* Section nav, "On this page" and the drawer keep 32px rows by
        decision (AGENTS.md, Standards). */
     if (el.matches(".md-nav__link")) return;
+    /* A stretched link: its ::after overlay (e.g. a whole blog row) is the
+       target, not the text box. */
+    const after = getComputedStyle(el, "::after");
+    if (after.content !== "none" && after.position === "absolute" && after.inset === "0px") return;
     const r = el.getBoundingClientRect();
     if (r.width < 44 || r.height < 44) {
       targets.push({ el: describe(el), text: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 40),
