@@ -1,0 +1,28 @@
+{#-
+  Based on zensical-ui 0.0.44: blog.html
+  Changed: `bondad-single` on .md-content (single-column frame, no
+  sidebars, CSS section 10), and a `$ ls -lt ~/<page path>` line above
+  the page's own content. `bondad_single` tells partials/footer.html to
+  leave out the previous/next links.
+-#}
+{% extends "main.html" %}
+{% set bondad_single = true %}
+{% block container %}
+  <div class="md-content bondad-single" data-md-component="content">
+    <div class="md-content__inner">
+      <header class="md-typeset bondad-intro">
+        <a id="__skip" tabindex="-1"></a>
+        <p class="bondad-prompt"><span class="bondad-prompt__sign">$</span> ls -lt ~/{{ page.url | trim("/") }}</p>
+        {{ page.content }}
+      </header>
+      {% for post in posts %}
+        {% include "partials/post.html" %}
+      {% endfor %}
+      {% if pagination %}
+        {% block pagination %}
+          {% include "partials/pagination.html" %}
+        {% endblock %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

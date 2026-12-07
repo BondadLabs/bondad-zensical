@@ -1,0 +1,29 @@
+{#-
+  Based on zensical-ui 0.0.44: partials/pagination.html
+  Changed: page numbers become "← Newer posts" and "Older posts →" links
+  to the pages either side of the current one (the design's pagination).
+-#}
+{% if pagination.items %}
+  {%- set _ = namespace(newer = none, older = none, seen = false) -%}
+  {%- for item in pagination.items -%}
+    {%- if item.type == "current_page" -%}
+      {%- set _.seen = true -%}
+    {%- elif item.url and item.type not in ("first_page", "previous_page", "next_page", "last_page") -%}
+      {%- if not _.seen -%}
+        {%- set _.newer = item -%}
+      {%- elif _.older is none -%}
+        {%- set _.older = item -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {% if _.newer or _.older %}
+    <nav class="md-pagination" aria-label="Pagination">
+      {% if _.newer %}
+        <a href="{{ _.newer.url | url }}" class="md-pagination__link" rel="prev">← Newer posts</a>
+      {% endif %}
+      {% if _.older %}
+        <a href="{{ _.older.url | url }}" class="md-pagination__link" rel="next">Older posts →</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endif %}

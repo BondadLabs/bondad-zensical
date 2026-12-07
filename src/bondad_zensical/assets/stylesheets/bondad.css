@@ -1762,3 +1762,285 @@ body {
   border-left: 2px solid var(--bondad-rule);
   color: var(--bondad-muted);
 }
+
+/* ============================================================= 10. Blog */
+
+/* Single-column pages: templates that put `bondad-single` on .md-content
+   (blog, About, 404). The narrower frame, and no sidebars on wide screens.
+   Below 76.25em the primary sidebar is Zensical's drawer and stays, as it
+   does upstream for `hide: navigation`. */
+body:has(.bondad-single) {
+  --bondad-frame: 1120px;
+}
+
+.md-main__inner:has(> .bondad-single) > .md-sidebar--secondary {
+  display: none;
+}
+
+.bondad-single > .md-content__inner {
+  max-width: none;
+  margin: 0;
+  padding: 44px 28px 8px;
+}
+
+.bondad-single > .md-content__inner::before {
+  display: none;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-main__inner:has(> .bondad-single) > .md-sidebar--primary {
+    display: none;
+  }
+
+  [data-md-color-scheme^="bondad-"] .md-main__inner:has(> .bondad-single) > .md-content {
+    border-left: 0;
+  }
+
+  /* Beats section 8's centred 710px page column. */
+  .bondad-single > .md-content__inner {
+    max-width: none;
+    margin: 0 !important;
+    padding-inline: 28px;
+  }
+}
+
+@media screen and (max-width: 44.984375em) {
+  .bondad-single > .md-content__inner {
+    padding: 32px 20px 8px;
+  }
+}
+
+/* Blog index intro: `$ ls -lt ~/blog`, then the index page's first
+   paragraph as a one-line description. The page's h1 stays in the
+   document for screen readers and search, but the prompt line shows the
+   path instead. */
+.bondad-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 28px;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-intro {
+  border-bottom: 1px solid var(--bondad-rule);
+}
+
+.md-typeset .bondad-prompt,
+.md-typeset.bondad-intro > p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.md-typeset .bondad-prompt {
+  font-size: 13px;
+}
+
+.bondad-prompt__sign {
+  font-weight: 700;
+}
+
+.md-typeset.bondad-intro > h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.md-typeset.bondad-intro > p:not(.bondad-prompt) {
+  max-width: 70ch;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-intro > p {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-prompt__sign {
+  color: var(--bondad-accent);
+}
+
+/* Post rows: date and read time left, title and a two-line excerpt right.
+   The title's link is stretched over the row, so the whole row is one
+   link while screen readers hear just the title. Category links sit
+   above it. Only the excerpt's first paragraph is shown. */
+.bondad-single .md-post--excerpt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: 36px;
+  margin: 0;
+  padding: 26px 0;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt {
+  border-bottom: 1px solid var(--bondad-rule);
+}
+
+.bondad-single .md-post--excerpt .md-post__header {
+  display: block;
+  min-height: 0;
+  padding-top: 2px;
+}
+
+.bondad-single .md-post--excerpt .md-post__authors {
+  display: none;
+}
+
+.bondad-single .md-post--excerpt .md-meta {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+[dir] .bondad-single .md-post--excerpt .md-meta__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+}
+
+.bondad-single .md-post--excerpt .md-meta__item::after {
+  content: none;
+}
+
+/* Date, read time, then categories (upstream puts them in the middle). */
+.bondad-single .md-post--excerpt .md-meta__item:has(.md-meta__link) {
+  order: 1;
+}
+
+.bondad-single .md-post--excerpt .md-pin {
+  order: 2;
+  margin-top: 4px;
+}
+
+.bondad-single .md-post--excerpt .md-meta__link {
+  position: relative;
+  z-index: 1;
+}
+
+.bondad-single .md-post--excerpt .md-draft {
+  margin-top: 2px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font-weight: 700;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-meta,
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-meta__link {
+  color: var(--bondad-muted);
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-meta__link:is(:hover, :focus-visible),
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-draft {
+  color: var(--bondad-accent);
+}
+
+.bondad-single .md-post--excerpt .md-post__content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 666px;           /* 74 characters at 15px */
+  margin: 0;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :not(:first-child, :first-child + p) {
+  display: none;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :first-child {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :first-child > a {
+  outline: none;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :first-child > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :first-child > a:focus-visible::after {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 6px;
+}
+
+.bondad-single .md-post--excerpt .md-post__content > :first-child + p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-post__content > :first-child > a {
+  color: var(--bondad-fg);
+  transition: color 125ms;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt:hover .md-post__content > :first-child > a,
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-post__content > :first-child > a:focus-visible {
+  color: var(--bondad-accent);
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-post--excerpt .md-post__content > :first-child + p {
+  color: var(--bondad-muted);
+}
+
+/* Phones: one column, the meta on one line above the title. */
+@media screen and (max-width: 44.984375em) {
+  .bondad-single .md-post--excerpt {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+
+  [dir] .bondad-single .md-post--excerpt .md-meta__list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+
+  .bondad-single .md-post--excerpt .md-pin {
+    margin-top: 0;
+  }
+}
+
+/* Pagination: "← Newer posts" left, "Older posts →" right
+   (partials/pagination.html). */
+.bondad-single .md-pagination {
+  justify-content: space-between;
+  padding: 22px 0 36px;
+  font-size: 14px;
+}
+
+.bondad-single .md-pagination > .md-pagination__link {
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  border-radius: 0;
+}
+
+.bondad-single .md-pagination__link[rel="next"] {
+  margin-left: auto;
+}
+
+[data-md-color-scheme^="bondad-"] .bondad-single .md-pagination__link {
+  color: var(--bondad-accent);
+  background: none;
+}
+
+.bondad-single .md-pagination__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

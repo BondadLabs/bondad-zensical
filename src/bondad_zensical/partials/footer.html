@@ -9,10 +9,12 @@
   (shown on wide screens; narrow ones keep the header's toggle). A
   template that sets
   `bondad_footer = "slim"` (the 404) gets only the bottom row.
-  The previous/next block (`navigation.footer`) is upstream's, unchanged.
+  The previous/next block (`navigation.footer`) is upstream's, left out on
+  single-column pages (templates that set `bondad_single`: blog, About).
 -#}
 {%- set bondad = config.extra.bondad or {} -%}
 {%- set slim = bondad_footer is defined and bondad_footer == "slim" -%}
+{%- set single = bondad_single is defined and bondad_single -%}
 {#- First page under a nav item, as upstream's tabs-item.html picks it. -#}
 {%- macro first_url(nav_item) -%}
   {%- if nav_item.children -%}
@@ -30,7 +32,7 @@
   {%- endif -%}
 {%- endmacro -%}
 <footer class="md-footer">
-  {% if "navigation.footer" in features %}
+  {% if "navigation.footer" in features and not single %}
     {% if page.previous_page or page.next_page %}
       {% if page.meta and page.meta.hide %}
         {% set hidden = "hidden" if "footer" in page.meta.hide %}
