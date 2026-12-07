@@ -2,7 +2,7 @@
 """Compare the bondad theme with Zensical's own theme (the zensical-ui package).
 
 No upstream files are stored in this repo. The pinned Zensical version is the
-baseline: wheels are downloaded from PyPI on demand into .cache/upstream/
+baseline: wheels are downloaded from PyPI on demand into .tool-cache/upstream/
 (git-ignored) and read from there.
 
   upstream.py versions              pinned and latest zensical / zensical-ui
@@ -22,6 +22,13 @@ baseline: wheels are downloaded from PyPI on demand into .cache/upstream/
                                     the upstream JavaScript looks for
   upstream.py search-css [--ui V]   the search dialog's shadow-root CSS, one
                                     rule per line
+  upstream.py css PATTERN [--ui V] [--variant modern|classic] [--decl]
+                                    upstream rules whose selector matches the
+                                    regex PATTERN (with --decl: whose
+                                    declarations match), each with its
+                                    @media/@supports context, from main.css
+                                    and palette.css of the variant pages load
+                                    (modern by default)
 
 Versions are zensical-ui versions (0.0.44) or zensical versions prefixed with
 "z" (z0.1.5), which resolve to the zensical-ui that release pins.
@@ -43,7 +50,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 THEME = ROOT / "src" / "bondad_zensical"
-CACHE = ROOT / ".cache" / "upstream"
+CACHE = ROOT / ".tool-cache" / "upstream"
 PREFIX = "zensical_ui/templates/"
 BASED_ON = re.compile(r"Based on zensical-ui (\d+\.\d+\.\d+)")
 
@@ -173,6 +180,55 @@ def css_rules(css: str) -> list[str]:
     return [line.strip() for line in css.splitlines() if line.strip()]
 
 
+# ------------------------------------------------------- Stylesheets
+
+def stylesheets(version: str, variant: str) -> dict[str, str]:
+    """main and palette CSS of a variant, by short name."""
+    out = {}
+    pattern = re.compile(rf"assets/stylesheets/{variant}/(main|palette)\.[0-9a-f]+\.min\.css$")
+    with wheel(version) as archive:
+        for name in archive.namelist():
+            match = pattern.search(name)
+            if match:
+                out[match.group(1)] = archive.read(name).decode("utf-8")
+    if not out:
+        sys.exit(f"no {variant} stylesheets in zensical-ui {version}")
+    return out
+
+
+def walk_css(css: str, context: tuple[str, ...] = ()):
+    """Yield (at-rule context, selector, declarations) for every rule."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    i, n = 0, len(css)
+    while i < n:
+        start = css.find("{", i)
+        if start < 0:
+            return
+        head = css[i:start].strip()
+        # Find the matching close brace, skipping strings.
+        depth, j, quote = 1, start + 1, None
+        while j < n and depth:
+            c = css[j]
+            if quote:
+                if c == "\\":
+                    j += 1
+                elif c == quote:
+                    quote = None
+            elif c in "\"'":
+                quote = c
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+            j += 1
+        body = css[start + 1:j - 1]
+        if head.startswith(("@media", "@supports", "@layer", "@container")):
+            yield from walk_css(body, context + (head,))
+        elif not head.startswith("@"):
+            yield context, head, body.strip()
+        i = j
+
+
 # ------------------------------------------------------------- Hooks
 
 HOOK_PATTERNS = [
@@ -287,6 +343,21 @@ def cmd_search_css(args: argparse.Namespace) -> None:
     print("\n".join(css_rules(css)))
 
 
+def cmd_css(args: argparse.Namespace) -> None:
+    pattern = re.compile(args.pattern)
+    found = 0
+    for name, css in stylesheets(resolve(args.ui or "pinned"), args.variant).items():
+        for context, selector, body in walk_css(css):
+            if pattern.search(body if args.decl else selector):
+                found += 1
+                # Inline SVG icons are long and rarely what you're after.
+                body = re.sub(r'url\("data:[^"]*"\)', "url(data:…)", body)
+                where = ([name] if name != "main" else []) + list(context)
+                print(f"{' '.join(where) + ' → ' if where else ''}{selector} {{{body}}}")
+    if not found:
+        sys.exit(f"no upstream rule matches {args.pattern!r}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -302,6 +373,12 @@ def main() -> None:
     p.add_argument("--to")
     p.add_argument("paths", nargs="*")
     p.set_defaults(func=cmd_diff)
+    p = sub.add_parser("css")
+    p.add_argument("pattern")
+    p.add_argument("--ui")
+    p.add_argument("--variant", default="modern", choices=("modern", "classic"))
+    p.add_argument("--decl", action="store_true")
+    p.set_defaults(func=cmd_css)
     for name, func in (("hooks", cmd_hooks), ("search-css", cmd_search_css)):
         p = sub.add_parser(name)
         p.add_argument("--ui")

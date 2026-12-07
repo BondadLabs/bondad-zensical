@@ -15,13 +15,33 @@ node .claude/skills/visual-check/scripts/check.mjs
 
 Options: `--pages blog/,notes/` (paths under the site root; `""` is the
 home page, `404.html` the 404), `--widths 1280,1000,390`,
-`--schemes light,dark`, `--out DIR` (default `.cache/visual-check/`),
-`--site PATH`. No screenshots by default: the text report is enough for
-the audit, and images are expensive to look at. Add `--clip SELECTOR`
-for just one element (`--clip .md-footer`), `--shots` for the first
-screen, or `--full` for the whole page (once per component, before
-committing). It serves `site/` itself on a free port and
-drives the installed Google Chrome; no browser download.
+`--schemes light,dark`, `--out DIR` (default `.tool-cache/visual-check/`),
+`--site PATH`, `--verbose`. Output is quiet: failing runs (with up to
+three reasons each), then one totals line; `--verbose` prints every run
+and every contrast failure and small target. No screenshots by default:
+the text report is enough for the audit, and images are expensive to
+look at. Add `--clip SELECTOR` for just one element
+(`--clip .md-footer`), `--shots` for the first screen, or `--full` for
+the whole page (once per component, before committing). It serves
+`site/` itself on a free port and drives the installed Google Chrome; no
+browser download.
+
+All tool output goes to `.tool-cache/` (git-ignored), not `.cache/`:
+`zensical build --clean` wipes `.cache/`.
+
+## What changed, as numbers: `--diff`
+
+```sh
+node .claude/skills/visual-check/scripts/check.mjs --diff --pages notes/ --widths 1280,390
+```
+
+`--diff` builds the last commit (or `--diff REF`) into
+`.tool-cache/baseline/<sha>/` once, screenshots both sites with animations
+off, and prints one line per run that changed: changed-pixel percentage
+and bounding box. Each changed run also gets `<name>.diff.png`, just the
+changed box, before above after. Look at those, not whole pages, and
+only where the change wasn't expected. `--full` compares whole pages;
+`--base DIR` compares against any built site.
 
 ## Measuring without screenshots
 
@@ -39,6 +59,27 @@ node .claude/skills/visual-check/scripts/measure.mjs notes/basics/typography/ \
 `--scroll SEL` and `--click SEL` set the page up first (TOC tracking, the
 drawer, an annotation). It serves `site/` itself; build first.
 
+## Behaviour without screenshots: `interact.mjs`
+
+`scripts/interact.mjs` loads a page, runs steps in order and prints one
+line each. Use it for theme switching, the drawer, search, tabs,
+annotations and instant navigation.
+
+```sh
+node .claude/skills/visual-check/scripts/interact.mjs notes/ \
+  "click:.bondad-scheme__option >> text=Dark" "attr:body@data-md-color-scheme" \
+  "click:.md-tabs__item:last-child a" wait:600 "eval:location.pathname" \
+  "expect:.bondad-scheme__option >> text=Dark@aria-pressed=true" \
+  "press:Meta+k" "type:[role=combobox]|scheme" "count:[role=option]"
+```
+
+Steps: `click:SEL`, `press:KEY`, `type:SEL|TEXT`, `goto:PATH`, `wait:MS`,
+`text:SEL`, `count:SEL`, `attr:SEL@NAME`, `style:SEL@PROP`, `eval:JS`,
+`expect:SEL` (visible), `expect-not:SEL`, `expect:SEL@NAME=VALUE`,
+`shot:SEL`. Selectors are Playwright's (CSS plus `>> text=…`,
+`>> nth=N`) and reach into the search dialog's shadow root. Exits 1 if
+an expect failed or the page threw.
+
 ## Feature profiles
 
 The theme must work with any combination of Zensical's navigation
@@ -50,14 +91,14 @@ footer links, back-to-top):
 ```sh
 P=.claude/skills/visual-check/scripts/profiles.py
 python3 $P list                       # reference, tabs, minimal, integrate, expand, prune, extras
-python3 $P build                      # all, into .cache/profiles/<name>/site/
+python3 $P build                      # all, into .tool-cache/profiles/<name>/site/
 python3 $P check                      # build + audit all: one line per profile
 python3 $P check reference tabs -- --pages notes/ --widths 1280,390
 python3 $P serve                      # http://127.0.0.1:8931/<name>/site/ for the user
 ```
 
 Anything after `--` goes to check.mjs (add `--clip …` or `--shots` there
-for screenshots, saved in `.cache/visual-check/<profile>/`).
+for screenshots, saved in `.tool-cache/visual-check/<profile>/`).
 
 `reference` is what the design files show and what Bondad-KB uses; the demo's
 own `zensical.toml` uses the same flags, so a plain `zensical build` is the
@@ -88,8 +129,8 @@ background and give them the URLs.
 | Errors | console errors or uncaught exceptions |
 | Targets (warning) | links, buttons and controls under 44×44px; inline links in running text are exempt. Nav-list links (`.md-nav__link`) are 32px by decision (AGENTS.md, Standards), so their warnings are expected |
 
-It prints one line per page × width × scheme, writes `report.json` with
-the details (element, text, ratio, colour), and exits 1 on any failure.
+It writes `report.json` with the details (element, text, ratio, colour)
+and exits 1 on any failure.
 Fix contrast failures in the scheme tokens or the component, not by
 excluding elements from the check.
 
@@ -102,8 +143,8 @@ files in `design/blog-redesign/` (local only, never committed); their inline
 styles and each file's `renderVals()` hold the exact values. Check layout,
 spacing, sizes, colours, and the states the script can't see: hover,
 focus rings, the open search dialog, the phone drawer, the scheme toggle.
-For interactive states, write a short Playwright snippet next to
-`check.mjs` in the scratchpad rather than in the repo.
+For interactive states use `interact.mjs` (`shot:SEL` for a picture);
+write a Playwright snippet only for what its steps can't do.
 
 The standard matrix for a release: blog index, a post, About, both docs
 pages, search open and the 404, in light and dark, at 1280px and 390px

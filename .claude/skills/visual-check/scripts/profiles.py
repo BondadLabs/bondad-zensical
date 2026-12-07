@@ -8,17 +8,17 @@ setting and flag is kept.
 
   profiles.py list                  profiles and their flags
   profiles.py build [NAME...]       build all (or the named) profiles into
-                                    .cache/profiles/<name>/site/
+                                    .tool-cache/profiles/<name>/site/
   profiles.py check [NAME...] [-- CHECK_ARGS]
                                     build, then run check.mjs on each and
                                     print one line per profile (plus any
                                     FAIL lines); CHECK_ARGS go to check.mjs,
                                     e.g. -- --pages notes/ --widths 1280,390
-  profiles.py serve [--port N]      serve .cache/profiles/ for a browser:
+  profiles.py serve [--port N]      serve .tool-cache/profiles/ for a browser:
                                     http://127.0.0.1:N/<name>/site/
 
 Or check one by hand with
-  node check.mjs --site .cache/profiles/<name>/site --out .cache/visual-check/<name>
+  node check.mjs --site .tool-cache/profiles/<name>/site --out .tool-cache/visual-check/<name>
 
 Zensical only accepts a docs_dir inside the config's folder (and resolves
 symlinks), so each profile gets a copy of docs/. Standard library only.
@@ -37,7 +37,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-OUT = ROOT / ".cache" / "profiles"
+OUT = ROOT / ".tool-cache" / "profiles"
 
 # Flags that change layout; profiles set these, everything else is kept.
 LAYOUT = {
@@ -111,16 +111,15 @@ def check(names: list[str], check_args: list[str]) -> int:
     for name in names:
         result = subprocess.run(
             ["node", str(script), "--site", str(OUT / name / "site"),
-             "--out", str(ROOT / ".cache" / "visual-check" / name), *check_args],
+             "--out", str(ROOT / ".tool-cache" / "visual-check" / name), *check_args],
             capture_output=True, text=True)
         lines = result.stdout.splitlines()
-        fails = [l for l in lines if l.startswith("FAIL")]
-        warns = sum(l.startswith("warn") for l in lines)
-        runs = sum(l[:4] in ("FAIL", "warn", " ok ") for l in lines)
-        ok = result.returncode == 0 and not fails
+        totals = next((l for l in lines if re.match(r"\d+ runs:", l)), "no totals (crashed?)")
+        details = [l for l in lines if l.startswith(("FAIL", "diff", "      "))]
+        ok = result.returncode == 0
         failed += not ok
-        print(f"{'ok  ' if ok else 'FAIL'} {name:10} {runs} runs, {len(fails)} failed, {warns} with warnings")
-        for line in fails:
+        print(f"{'ok  ' if ok else 'FAIL'} {name:10} {totals}")
+        for line in details:
             print("     " + line)
         if result.returncode not in (0, 1):
             print(result.stderr.strip()[-2000:], file=sys.stderr)

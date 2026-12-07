@@ -20,22 +20,10 @@
  *   measure.mjs notes/basics/typography/ ".md-path" ".md-content__inner" \
  *     --props margin,padding,max-width
  */
-import { chromium } from "playwright-core";
-import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import { join, extname, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join, resolve } from "node:path";
+import { root, parseArgs, serve, launch } from "./serve.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
-const argv = process.argv.slice(2);
-const opts = {};
-const positional = [];
-for (let i = 0; i < argv.length; i++) {
-  if (argv[i].startsWith("--")) {
-    const next = argv[i + 1];
-    opts[argv[i].slice(2)] = next && !next.startsWith("--") ? argv[++i] : true;
-  } else positional.push(argv[i]);
-}
+const { opts, positional } = parseArgs();
 const [page = "", ...selectors] = positional;
 if (!selectors.length) {
   console.error("usage: measure.mjs PAGE SELECTOR... [--width N] [--scheme light|dark] [--props a,b] [--all]");
@@ -45,28 +33,13 @@ const site = resolve(opts.site || join(root, "site"));
 const width = Number(opts.width || 1280);
 const props = String(opts.props || "display,margin,padding,font-size,line-height,color,background-color").split(",");
 
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
-  ".png": "image/png", ".json": "application/json", ".woff2": "font/woff2", ".xml": "application/xml" };
-const server = await new Promise((done) => {
-  const s = createServer(async (req, res) => {
-    let file = join(site, decodeURIComponent(new URL(req.url, "http://x").pathname));
-    try {
-      if ((await stat(file)).isDirectory()) file = join(file, "index.html");
-      res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
-      res.end(await readFile(file));
-    } catch {
-      res.writeHead(404);
-      res.end("not found");
-    }
-  });
-  s.listen(0, "127.0.0.1", () => done(s));
-});
+const server = await serve(site);
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await launch();
 try {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: opts.scheme || "light" });
   const p = await ctx.newPage();
-  await p.goto(`http://127.0.0.1:${server.address().port}/${page}`, { waitUntil: "networkidle" });
+  await p.goto(server.url + page, { waitUntil: "networkidle" });
   if (opts.click) { await p.click(opts.click, { force: true }); await p.waitForTimeout(400); }
   if (opts.scroll) { await p.locator(opts.scroll).first().scrollIntoViewIfNeeded(); await p.waitForTimeout(500); }
   const lines = await p.evaluate(([selectors, props, all]) => selectors.flatMap((spec) => {

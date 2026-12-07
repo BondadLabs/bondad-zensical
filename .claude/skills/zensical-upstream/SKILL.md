@@ -13,7 +13,7 @@ So: override as little as possible.
 
 Upstream files are not stored in this repo. The pinned version in `uv.lock`
 is the baseline; `scripts/upstream.py` downloads any zensical-ui wheel from
-PyPI into `.cache/upstream/` and reads it from there.
+PyPI into `.tool-cache/upstream/` and reads it from there.
 
 ```sh
 U=.claude/skills/zensical-upstream/scripts/upstream.py
@@ -23,7 +23,16 @@ python3 $U show partials/toc.html       # upstream file at the pinned version
 python3 $U show base.html --ui 0.0.41   # …or at any version (z0.1.5 = zensical 0.1.5)
 python3 $U hooks                        # data-md-component hooks the JS needs
 python3 $U search-css                   # the search dialog's own CSS
+python3 $U css '\.md-top\b'              # upstream rules for a selector, with @media
+python3 $U css 'md-progress' --decl     # …or rules whose declarations match
 ```
+
+`css` reads the minified `main` and `palette` stylesheets of the variant
+the pages load (`modern`; `--variant classic` for the other), prints one
+rule per line with its `@media`/`@supports` context, and shortens inline
+SVG icons to `url(data:…)`. Use it to find which upstream rule (and
+specificity, e.g. `[dir=ltr] …`) you're up against instead of grepping
+the bundle.
 
 The installed copy is also at
 `.venv/lib/python3.*/site-packages/zensical_ui/templates/` after `uv sync`.

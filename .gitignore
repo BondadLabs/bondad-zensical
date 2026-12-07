@@ -7,3 +7,5 @@ dist/
 site/
 .cache/
 node_modules/
+# visual-check and zensical-upstream output (zensical build --clean wipes .cache/)
+.tool-cache/

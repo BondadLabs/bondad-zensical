@@ -1,51 +1,50 @@
 #!/usr/bin/env node
 /*
- * Screenshots and automated checks for the built demo site (site/).
+ * Automated checks, and optional screenshots and pixel diffs, for the built
+ * demo site (site/).
  *
  *   node check.mjs [--pages blog/,notes/] [--widths 1280,390]
  *                  [--schemes light,dark] [--out DIR] [--site PATH]
  *                  [--shots | --full | --clip SELECTOR]
- *
- * Screenshots cost far more tokens to look at than the text report, so
- * none are taken by default. --shots saves the first screen, --full the
- * whole page, --clip only the first element matching SELECTOR (e.g.
- * ".md-footer"), as <out>/<page>_<width>_<scheme>.png.
+ *                  [--diff [REF] | --base DIR] [--verbose]
  *
  * For every page × width × scheme it:
  *   - checks JetBrains Mono is loaded (other monos make comparisons useless)
  *   - audits text contrast: 4.5:1, or 3:1 for large text (≥24px, or ≥18.66px
  *     bold), against the composited background behind it
  *   - audits touch targets: links, buttons, summaries and form controls under
- *     44×44px (inline links inside running text are exempt, as in WCAG)
+ *     44×44px (inline links in running text are exempt, as in WCAG, and so
+ *     are .md-nav__link rows, 32px by decision)
  *   - checks the Zensical hooks the theme must keep (data-md-component=…)
  *   - reports console errors and uncaught exceptions
  *
- * Writes <out>/report.json and prints a summary; exits 1 if anything failed.
- * Needs `npm install` in this folder once, and Google Chrome installed
- * (Playwright drives the system Chrome, no browser download).
+ * Output is quiet: failing runs, then one totals line. --verbose prints
+ * every run and lists each contrast failure and small target. Everything
+ * is also in <out>/report.json. Exits 1 if anything failed.
+ *
+ * Screenshots cost far more tokens to look at than text, so none are taken
+ * by default. --shots saves the first screen, --full the whole page, --clip
+ * only the first element matching SELECTOR, as <out>/<page>_<width>_<scheme>.png.
+ *
+ * --diff [REF] builds REF (default HEAD, so: your uncommitted changes) into
+ * .tool-cache/baseline/<sha>/ (once per commit), screenshots both sites with
+ * animations off and prints, per run that changed, the changed-pixel
+ * percentage and bounding box. --base DIR compares against any built site
+ * instead. Changed runs get <out>/<name>.diff.png: the changed box, before
+ * on top, after below. Add --full to compare whole pages.
+ *
+ * Needs `npm install` in this folder once, and Google Chrome installed.
  */
 
-import { chromium } from "playwright-core";
-import { createServer } from "node:http";
-import { readFile, mkdir, writeFile, stat } from "node:fs/promises";
-import { join, extname, resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { mkdir, writeFile, stat, rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { execSync } from "node:child_process";
+import { root, parseArgs, serve, launch } from "./serve.mjs";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, "../../../..");
-
-const args = Object.fromEntries(
-  process.argv.slice(2).reduce((acc, arg, i, all) => {
-    if (arg.startsWith("--")) {
-      const next = all[i + 1];
-      acc.push([arg.slice(2), next && !next.startsWith("--") ? next : true]);
-    }
-    return acc;
-  }, [])
-);
+const { opts: args } = parseArgs();
 
 const site = resolve(args.site || join(root, "site"));
-const out = resolve(args.out || join(root, ".cache", "visual-check"));
+const out = resolve(args.out || join(root, ".tool-cache", "visual-check"));
 const widths = String(args.widths || "1280,1000,390").split(",").map(Number);
 const schemes = String(args.schemes || "light,dark").split(",");
 const pages = String(args.pages || [
@@ -57,28 +56,72 @@ const pages = String(args.pages || [
    zensical-upstream skill (`upstream.py hooks`) for the full list. */
 const REQUIRED_HOOKS = ["container", "main", "header", "search", "skip"];
 
-const TYPES = {
-  ".html": "text/html", ".css": "text/css", ".js": "application/javascript",
-  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
-  ".xml": "application/xml", ".woff2": "font/woff2", ".ico": "image/x-icon",
-};
+/* Build REF of this repo into .tool-cache/baseline/<sha>/site, once. */
+async function baseline(ref) {
+  const sha = execSync(`git rev-parse --short ${ref}`, { cwd: root }).toString().trim();
+  const dir = join(root, ".tool-cache", "baseline", sha);
+  const built = join(dir, "site");
+  if (await stat(join(built, "index.html")).catch(() => null)) return { sha, built };
+  console.log(`building ${ref} (${sha}) into ${dir} …`);
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  execSync(`git archive ${sha} | tar -x -C "${dir}"`, { cwd: root, shell: "/bin/sh" });
+  execSync("uv run --quiet zensical build --clean", { cwd: dir, stdio: ["ignore", "ignore", "inherit"] });
+  return { sha, built };
+}
 
-function serve(dir) {
-  return new Promise((done) => {
-    const server = createServer(async (req, res) => {
-      let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
-      let file = join(dir, path);
-      try {
-        if ((await stat(file)).isDirectory()) file = join(file, "index.html");
-        res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream" });
-        res.end(await readFile(file));
-      } catch {
-        res.writeHead(404, { "content-type": "text/html" });
-        res.end(await readFile(join(dir, "404.html")).catch(() => "not found"));
-      }
-    });
-    server.listen(0, "127.0.0.1", () => done(server));
+/* Runs in the page: compares two PNGs (data URLs) and returns the share
+   of changed pixels, their bounding box, and a before/after crop. */
+async function compare([a, b]) {
+  const load = (src) => new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = fail;
+    img.src = src;
   });
+  const [before, after] = await Promise.all([load(a), load(b)]);
+  const w = Math.max(before.width, after.width), h = Math.max(before.height, after.height);
+  const pixels = (img) => {
+    const c = new OffscreenCanvas(w, h);
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    return g.getImageData(0, 0, w, h).data;
+  };
+  const p = pixels(before), q = pixels(after);
+  let changed = 0, x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      /* Ignore anti-aliasing noise. */
+      if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) + Math.abs(p[i + 3] - q[i + 3]) > 24) {
+        changed++;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  const result = { percent: Math.round((changed / (w * h)) * 10000) / 100, size: [before.width, before.height, after.width, after.height] };
+  if (!changed) return result;
+  result.box = [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+  /* Crop with a margin, before above after, separated by a red line. */
+  const m = 16;
+  const cx = Math.max(0, x0 - m), cy = Math.max(0, y0 - m);
+  const cw = Math.min(w, x1 + m) - cx, ch = Math.min(h, y1 + m) - cy;
+  const c = new OffscreenCanvas(cw, ch * 2 + 4);
+  const g = c.getContext("2d");
+  g.fillStyle = "red";
+  g.fillRect(0, 0, cw, ch * 2 + 4);
+  g.drawImage(before, cx, cy, cw, ch, 0, 0, cw, ch);
+  g.drawImage(after, cx, cy, cw, ch, 0, ch + 4, cw, ch);
+  const blob = await c.convertToBlob({ type: "image/png" });
+  result.png = await new Promise((ok) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.readAsDataURL(blob);
+  });
+  return result;
 }
 
 /* Runs in the page. Returns contrast and target-size failures. */
@@ -185,6 +228,9 @@ function audit() {
     const box = el.getBoundingClientRect();
     if (box.right <= 0 || box.left >= innerWidth) return;
     if (el.matches("input.md-toggle, input.md-option, .md-skip, .headerlink, [id^=__codelineno], .md-annotation__index, input[type=checkbox][disabled]")) return;
+    /* Section nav, "On this page" and the drawer keep 32px rows by
+       decision (AGENTS.md, Standards). */
+    if (el.matches(".md-nav__link")) return;
     const r = el.getBoundingClientRect();
     if (r.width < 44 || r.height < 44) {
       targets.push({ el: describe(el), text: (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 40),
@@ -195,23 +241,41 @@ function audit() {
 }
 
 const server = await serve(site);
-const base = `http://127.0.0.1:${server.address().port}/`;
+let baseServer = null;
+let baseLabel = "";
+if (args.diff || args.base) {
+  const b = args.base ? { built: resolve(String(args.base)), sha: String(args.base) }
+    : await baseline(args.diff === true ? "HEAD" : String(args.diff));
+  baseServer = await serve(b.built);
+  baseLabel = b.sha;
+}
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await launch();
 const report = [];
 let failed = false;
+let warned = 0;
+let changedRuns = 0;
+const verbose = !!args.verbose;
+
+const settle = async (page, url) => {
+  await page.goto(url, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+};
+const shoot = (page) => page.screenshot({ fullPage: !!args.full, animations: "disabled", caret: "hide" });
 
 for (const scheme of schemes) {
   for (const width of widths) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
+    const context = await browser.newContext({
+      viewport: { width, height: 900 }, colorScheme: scheme,
+      reducedMotion: baseServer ? "reduce" : "no-preference",
+    });
     for (const path of pages) {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
-      await page.goto(base + path, { waitUntil: "load" });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(300);
+      await settle(page, server.url + path);
       const font = await page.evaluate(() => document.fonts.check('15px "JetBrains Mono"'));
       const hooks = await page.evaluate((names) =>
         names.filter((n) => !document.querySelector(`[data-md-component=${n}]`)), REQUIRED_HOOKS);
@@ -220,20 +284,52 @@ for (const scheme of schemes) {
       const shot = join(out, name + ".png");
       if (args.clip) {
         const el = page.locator(String(args.clip)).first();
-        if (await el.count()) await el.screenshot({ path: shot });
+        if (await el.count()) await el.screenshot({ path: shot, animations: "disabled" });
       } else if (args.full || args.shots) {
         await page.screenshot({ path: shot, fullPage: !!args.full });
       }
-      const entry = { page: path || "/", width, scheme, font, missingHooks: hooks, errors, contrast, targets };
+
+      let diff = null;
+      if (baseServer) {
+        const after = await shoot(page);
+        const other = await context.newPage();
+        await settle(other, baseServer.url + path);
+        const before = await shoot(other);
+        await other.close();
+        diff = await page.evaluate(compare, [
+          "data:image/png;base64," + before.toString("base64"),
+          "data:image/png;base64," + after.toString("base64"),
+        ]);
+        if (diff.png) {
+          await writeFile(join(out, name + ".diff.png"), Buffer.from(diff.png.split(",")[1], "base64"));
+          delete diff.png;
+        }
+      }
+
+      const entry = { page: path || "/", width, scheme, font, missingHooks: hooks, errors, contrast, targets, diff };
       report.push(entry);
       const bad = !font || hooks.length || errors.length || contrast.length;
       if (bad) failed = true;
-      console.log(`${bad ? "FAIL" : (targets.length ? "warn" : " ok ")}  ${name}` +
-        `${font ? "" : "  font:not-loaded"}` +
-        `${hooks.length ? "  hooks-missing:" + hooks.join(",") : ""}` +
-        `${errors.length ? "  errors:" + errors.length : ""}` +
-        `${contrast.length ? "  contrast:" + contrast.length : ""}` +
-        `${targets.length ? "  small-targets:" + targets.length : ""}`);
+      if (targets.length) warned++;
+      const status = bad ? "FAIL" : (targets.length ? "warn" : " ok ");
+      if (bad || verbose) {
+        console.log(`${status}  ${name}` +
+          `${font ? "" : "  font:not-loaded"}` +
+          `${hooks.length ? "  hooks-missing:" + hooks.join(",") : ""}` +
+          `${errors.length ? "  errors:" + errors.length : ""}` +
+          `${contrast.length ? "  contrast:" + contrast.length : ""}` +
+          `${targets.length ? "  small-targets:" + targets.length : ""}`);
+        const limit = verbose ? Infinity : 3;
+        for (const e of errors.slice(0, limit)) console.log(`      error: ${e.slice(0, 160)}`);
+        for (const c of contrast.slice(0, limit)) console.log(`      contrast ${c.ratio}/${c.need}  ${c.el}  "${c.text}"`);
+        if (verbose) for (const t of targets) console.log(`      target ${t.size}  ${t.el}  "${t.text}"`);
+      }
+      if (diff && diff.box) {
+        changedRuns++;
+        const [bw, bh, aw, ah] = diff.size;
+        const resized = bw !== aw || bh !== ah ? `  size ${bw}×${bh}→${aw}×${ah}` : "";
+        console.log(`diff  ${name}  ${diff.percent}% changed  box x=${diff.box[0]} y=${diff.box[1]} w=${diff.box[2]} h=${diff.box[3]}${resized}`);
+      }
       await page.close();
     }
     await context.close();
@@ -242,7 +338,11 @@ for (const scheme of schemes) {
 
 await browser.close();
 server.close();
+baseServer?.close();
 await writeFile(join(out, "report.json"), JSON.stringify(report, null, 2));
-const took = args.clip || args.full || args.shots;
-console.log(`\n${took ? "screenshots and " : ""}report.json in ${out}`);
+const fails = report.filter((r) => !r.font || r.missingHooks.length || r.errors.length || r.contrast.length).length;
+console.log(`${report.length} runs: ${fails} failed, ${warned} with warnings` +
+  (baseServer ? `, ${changedRuns} changed against ${baseLabel}` : ""));
+const files = [args.clip || args.full || args.shots ? "screenshots" : "", changedRuns ? "*.diff.png" : "", "report.json"].filter(Boolean);
+console.log(`${files.join(", ")} in ${out}`);
 process.exit(failed ? 1 : 0);
